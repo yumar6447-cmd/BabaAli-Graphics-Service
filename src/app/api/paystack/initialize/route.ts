@@ -55,10 +55,16 @@ export async function POST(request: NextRequest) {
 
   // Record pending payment server-side first
   const { error: insertErr } = await admin.from("payments").insert({
+    user_id: ctx.userId,
     student_id: ctx.userId,
     course_id: course.id,
+    payable_type: "training",
+    payable_id: course.id,
+    customer_name: ctx.profile.full_name || ctx.email,
+    customer_email: ctx.email,
     reference,
     amount_ngn: course.sample_fee_ngn,
+    amount_kobo: course.sample_fee_ngn * 100,
     currency: "NGN",
     status: "pending",
   });

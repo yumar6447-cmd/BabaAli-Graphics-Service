@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthContext, logAdminAction } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import {
+  createAdminSupabaseClient,
+  createPrivilegedSupabaseClient,
+} from "@/lib/supabase/admin";
 import type { UserRole } from "@/lib/types";
 
 export async function GET() {
@@ -9,10 +12,10 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
-      { error: "Service role key is not configured." },
+      { error: "Supabase is not configured." },
       { status: 503 }
     );
   }
@@ -49,7 +52,10 @@ export async function POST(request: NextRequest) {
   const admin = createAdminSupabaseClient();
   if (!admin) {
     return NextResponse.json(
-      { error: "Service role key is not configured." },
+      {
+        error:
+          "Creating new user accounts directly requires SUPABASE_SERVICE_ROLE_KEY in environment variables. Alternatively, have the user sign up at /register and promote their role below.",
+      },
       { status: 503 }
     );
   }
@@ -132,10 +138,10 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
-      { error: "Service role key is not configured." },
+      { error: "Supabase is not configured." },
       { status: 503 }
     );
   }

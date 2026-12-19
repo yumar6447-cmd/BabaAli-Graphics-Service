@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import type { Profile, UserRole } from "@/lib/types";
 
 export interface AuthContext {
@@ -85,7 +85,7 @@ export async function recordLoginActivity(
   userAgent: string,
   ipHeader: string | null
 ) {
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) return;
 
   const { deviceLabel, browser, os } = parseUserAgent(userAgent);
@@ -107,7 +107,7 @@ export async function logAdminAction(params: {
   targetId?: string;
   details?: Record<string, unknown>;
 }) {
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) return;
 
   await admin.from("admin_activity_log").insert({

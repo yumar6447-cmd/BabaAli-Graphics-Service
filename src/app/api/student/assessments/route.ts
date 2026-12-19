@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthContext } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import type { AssessmentQuestion } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key not configured." },

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Award, CheckCircle2, XCircle } from "lucide-react";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { getPublicSiteSettings } from "@/lib/site-data";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -17,6 +18,7 @@ async function VerifyInner({
   ]);
 
   const admin = createAdminSupabaseClient();
+  const publicClient = createPublicSupabaseClient();
   let record: {
     certificate_number: string;
     student_name: string;
@@ -55,6 +57,14 @@ async function VerifyInner({
         is_revoked: cert.is_revoked,
         notes: cert.notes,
       };
+    }
+  } else if (publicClient) {
+    const { data: rpcRows } = await publicClient.rpc("verify_certificate", {
+      cert_code: code,
+    });
+    const first = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+    if (first) {
+      record = first as typeof record;
     }
   }
 

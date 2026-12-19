@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthContext, logAdminAction } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 
 type ClassworkKind = "activity" | "assessment" | "assignment";
 
@@ -11,7 +11,7 @@ const TABLE_BY_KIND: Record<ClassworkKind, string> = {
 };
 
 async function verifyCourseAccess(
-  admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
+  admin: NonNullable<Awaited<ReturnType<typeof createPrivilegedSupabaseClient>>>,
   userId: string,
   role: string,
   courseId: string
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },
@@ -146,7 +146,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },
@@ -367,7 +367,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },

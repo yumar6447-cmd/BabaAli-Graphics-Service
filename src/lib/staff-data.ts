@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import type { StaffSubmissionRow } from "@/components/StaffClassworkClient";
 import type {
   ActivityItem,
@@ -13,7 +13,7 @@ export async function loadStaffClassworkData(
   userId: string,
   role: "admin" | "trainer"
 ) {
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return {
       courses: [] as CourseItem[],

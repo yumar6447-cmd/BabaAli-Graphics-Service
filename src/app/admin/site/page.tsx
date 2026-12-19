@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { getPublicSiteSettings } from "@/lib/site-data";
 import { PortalShell } from "@/components/PortalShell";
 import { AdminSiteEditorClient } from "@/components/AdminSiteEditorClient";
@@ -12,7 +12,7 @@ async function AdminSiteContent() {
     getPublicSiteSettings(),
   ]);
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   let pages: CmsPageItem[] = [];
   let logs: AdminActivityLogItem[] = [];
 

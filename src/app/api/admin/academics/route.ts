@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthContext, logAdminAction } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 
 async function canStaffManageCourse(
-  admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
+  admin: NonNullable<Awaited<ReturnType<typeof createPrivilegedSupabaseClient>>>,
   userId: string,
   role: string,
   courseId: string | null
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },
@@ -59,9 +59,12 @@ export async function POST(request: NextRequest) {
         slug,
         icon_key: String(body.icon_key ?? "graphics-design"),
         short_description: String(body.short_description ?? ""),
+        description: String(body.short_description ?? ""),
         sample_fee_ngn: Math.max(0, Number(body.sample_fee_ngn ?? 0)),
+        fee_ngn: Math.max(0, Number(body.sample_fee_ngn ?? 0)),
         sort_order: Number(body.sort_order ?? 11),
         is_published: body.is_published !== false,
+        active: body.is_published !== false,
       })
       .select("*")
       .single();
@@ -241,7 +244,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },
@@ -265,13 +268,20 @@ export async function PATCH(request: NextRequest) {
     }
     const updates: Record<string, unknown> = {};
     if (typeof body.title === "string") updates.title = body.title.trim();
-    if (typeof body.short_description === "string")
+    if (typeof body.short_description === "string") {
       updates.short_description = body.short_description;
+      updates.description = body.short_description;
+    }
     if (typeof body.icon_key === "string") updates.icon_key = body.icon_key;
-    if (body.sample_fee_ngn !== undefined)
-      updates.sample_fee_ngn = Math.max(0, Number(body.sample_fee_ngn));
-    if (typeof body.is_published === "boolean")
+    if (body.sample_fee_ngn !== undefined) {
+      const fee = Math.max(0, Number(body.sample_fee_ngn));
+      updates.sample_fee_ngn = fee;
+      updates.fee_ngn = fee;
+    }
+    if (typeof body.is_published === "boolean") {
       updates.is_published = body.is_published;
+      updates.active = body.is_published;
+    }
 
     const { error } = await admin.from("courses").update(updates).eq("id", id);
     if (error) {
@@ -360,7 +370,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Service role key is not configured." },

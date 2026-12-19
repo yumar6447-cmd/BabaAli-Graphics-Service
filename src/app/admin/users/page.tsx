@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { getPublicSiteSettings } from "@/lib/site-data";
 import { PortalShell } from "@/components/PortalShell";
 import { AdminUsersClient } from "@/components/AdminUsersClient";
@@ -12,7 +12,7 @@ async function AdminUsersContent() {
     getPublicSiteSettings(),
   ]);
 
-  const admin = createAdminSupabaseClient();
+  const admin = await createPrivilegedSupabaseClient();
 
   let users: Profile[] = [];
   let assignments: { trainer_id: string; course_id: string }[] = [];

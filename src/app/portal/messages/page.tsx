@@ -48,6 +48,11 @@ async function MessagesContent() {
       full_name: u.full_name || u.email,
       role: u.role,
     }));
+  } else if (supabase) {
+    const { data: staffRpc } = await supabase.rpc("list_staff_contacts");
+    recipients = ((staffRpc ?? []) as { id: string; full_name: string; role: string }[]).filter(
+      (u) => u.id !== ctx.userId
+    );
   }
 
   return (

@@ -117,6 +117,18 @@ export function AuthForm({
         }
 
         await fetch("/api/auth/login-log", { method: "POST" }).catch(() => {});
+        if (adminOnly) {
+          const profRes = await fetch("/api/profile").catch(() => null);
+          const profJson = profRes ? await profRes.json().catch(() => ({})) : {};
+          if (profJson?.profile?.role !== "admin") {
+            await supabase.auth.signOut();
+            setError("This account does not have Administrator access.");
+            return;
+          }
+          router.push("/admin");
+          router.refresh();
+          return;
+        }
         router.push(safeNext);
         router.refresh();
         return;
